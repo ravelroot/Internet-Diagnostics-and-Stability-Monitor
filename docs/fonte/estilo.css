@@ -1,0 +1,54 @@
+@font-face{font-family:Bricolage;src:url(../../ui/fonts/bricolage-grotesque-latin-standard-normal.woff2);font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:Instrument;src:url(../../ui/fonts/instrument-sans-latin-wght-normal.woff2);font-weight:400 700}
+@font-face{font-family:Plex;src:url(ibm-plex-mono-latin-400-normal.woff2)}
+@page{size:A4;margin:27mm 19mm 22mm;
+  @top-left{content:"Sismo  " var(--documento);font:8pt Instrument;color:#4D4B4B;border-bottom:.5pt solid #E8E7E6;vertical-align:middle;height:14mm;margin-bottom:6mm}
+  @top-right{content:"Versão " var(--versao);font:8pt Instrument;color:#4D4B4B;border-bottom:.5pt solid #E8E7E6;vertical-align:middle;height:14mm;margin-bottom:6mm}
+  @bottom-left{content:"Copyright (©) 2026 ravelroot";font:8pt Instrument;color:#4D4B4B}
+  @bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt Instrument;color:#4D4B4B}}
+@page capa{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
+*{box-sizing:border-box;margin:0}
+body{font:9.6pt/1.55 Instrument,sans-serif;color:#000}
+h1,h2,h3,.titulo{font-family:Bricolage,sans-serif;font-stretch:75%;font-weight:450}
+.capa{page:capa;break-after:page;height:297mm;width:210mm;background:#000;color:#fff;padding:21mm 19mm;display:flex;flex-direction:column;print-color-adjust:exact}
+.capa svg{width:18.5mm;height:18.5mm;display:block;margin:-.8mm}
+.capa .titulo{font-size:52pt;line-height:1;margin-top:auto}
+.capa h2{font-size:17pt;margin-top:7mm}
+.capa p{color:#BAB7B6;max-width:122mm;margin-top:7mm}
+.capa .rodape{border-top:.5pt solid #4D4B4B;margin-top:21mm;padding-top:4mm;display:flex;justify-content:space-between;font-size:8.5pt;color:#BAB7B6;margin-bottom:0}
+.sumario{break-after:page}
+.sumario h1{font-size:30pt;margin-bottom:9mm}
+.sumario a{display:grid;grid-template-columns:11mm 1fr auto;color:inherit;text-decoration:none;padding:.6mm 0;font-size:9.4pt}
+.sumario a.capitulo{font-weight:600;margin-top:3mm}
+.sumario a.secao{padding-left:11mm;color:#4D4B4B}
+.capitulo-inicio{break-before:page}
+.capitulo-inicio .numero{font:300 34pt/1 Bricolage;font-stretch:75%;color:#BAB7B6}
+.capitulo-inicio h1{font-size:30pt;line-height:1.08;margin:2mm 0 6mm}
+.abertura{font-size:12pt;line-height:1.5;color:#4D4B4B;max-width:135mm;margin-bottom:9mm}
+h2{font-size:15pt;line-height:1.2;margin:9mm 0 3mm;break-after:avoid}
+h2 span{color:#BAB7B6;margin-right:2.5mm}
+h3{font-size:12pt;margin:6mm 0 2mm;break-after:avoid}
+p+p{margin-top:2.6mm}
+ul,ol{padding-left:5.5mm;margin:2.5mm 0}
+li{margin-bottom:1.3mm;break-inside:avoid}
+code{font:8.4pt Plex,monospace;background:#F5F4F4;padding:.3mm 1mm;border-radius:.8mm;overflow-wrap:anywhere}
+pre{font:8.2pt/1.6 Plex,monospace;background:#F5F4F4;border-radius:2mm;padding:3.5mm 4.5mm;margin:3.5mm 0;white-space:pre-wrap;break-inside:avoid;print-color-adjust:exact}
+pre code{background:none;padding:0;font-size:inherit}
+table{width:calc(100% - .4mm);border-collapse:separate;border-spacing:0;border:.5pt solid #E8E7E6;border-radius:2mm;margin:3.5mm 0;font-size:8.7pt;line-height:1.45;break-inside:avoid}
+th,td{text-align:left;vertical-align:top;padding:2.1mm 2.8mm;border-top:.5pt solid #E8E7E6}
+thead th{border-top:0;font-weight:400;color:#4D4B4B}
+thead{display:table-header-group}
+tr{break-inside:avoid}
+td:first-child{font-weight:500}
+.n{text-align:right;white-space:nowrap}
+figure{margin:4mm 0 5mm;break-inside:avoid}
+figure img{width:calc(100% - .4mm);display:block;border:.5pt solid #E8E7E6;border-radius:2mm}
+figcaption{font-size:8.4pt;color:#4D4B4B;margin-top:1.8mm}
+.aviso{background:#F5F4F4;border-radius:2mm;padding:3.5mm 4.5mm;margin:4mm 0;break-inside:avoid;print-color-adjust:exact}
+.diagrama{width:calc(100% - .4mm);border:.5pt solid #E8E7E6;border-radius:2mm;padding:4mm;margin:4mm 0;break-inside:avoid}
+.diagrama svg{display:block;width:100%}
+.diagrama text{font-family:Instrument,sans-serif}
+.campos{table-layout:fixed}
+.campos th:nth-child(1){width:25%}.campos th:nth-child(2){width:13%}.campos th:nth-child(3){width:19%}.campos th:nth-child(4){width:13%}
+.campos td:nth-child(-n+2) code,.pares td code{overflow-wrap:normal;white-space:nowrap}
+.pagina{break-before:page}

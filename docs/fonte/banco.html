@@ -1,0 +1,132 @@
+<h1>Visão geral</h1>
+<p class="abertura">O Sismo guarda tudo num arquivo SQLite dentro do próprio computador. Este documento descreve o modelo atual, as regras que ele precisa manter e o caminho para crescer.</p>
+<h2>Princípios</h2>
+<ul>
+<li><b>Medição bruta é a fonte da verdade.</b> Nota, instabilidades e recomendações são calculadas a partir das amostras. Se as regras melhorarem, os diagnósticos antigos ganham o resultado novo ao serem abertos.</li>
+<li><b>Ausência é dado.</b> Um ping sem resposta é gravado com o tempo nulo. Um segundo sem linha significa que não houve medição, como no computador suspenso.</li>
+<li><b>Gravação em lotes.</b> Cada lote de 5 segundos entra numa única transação.</li>
+<li><b>Nada além do necessário.</b> O endereço público não é gravado, e o caminho dos programas não traz o nome da conta do Windows.</li>
+</ul>
+<h2>Banco usado</h2>
+<table><thead><tr><th>Item</th><th>Valor</th></tr></thead><tbody>
+<tr><td>Banco</td><td>SQLite 3, embutido no executável pelo go-sqlite3 (sem CGO)</td></tr>
+<tr><td>Arquivo</td><td><code>%LOCALAPPDATA%\Sismo\sismo.db</code></td></tr>
+<tr><td>Modo de gravação</td><td>WAL, com <code>synchronous = NORMAL</code></td></tr>
+<tr><td>Integridade</td><td><code>foreign_keys = ON</code>, tabelas <code>STRICT</code> e restrições <code>CHECK</code></td></tr>
+<tr><td>Espera por bloqueio</td><td>5 segundos</td></tr>
+<tr><td>Migrações</td><td><code>internal/store/migrations</code>, aplicadas ao abrir, cada uma em sua transação</td></tr>
+</tbody></table>
+<h2>Convenções</h2>
+<table><thead><tr><th>Convenção</th><th>Como é aplicada</th></tr></thead><tbody>
+<tr><td>Nomes</td><td>Tabelas e campos em inglês, no formato <code>snake_case</code>. Índices com o prefixo <code>idx_</code></td></tr>
+<tr><td>Datas</td><td>Inteiro com milissegundos desde 1970, em UTC. A conversão para o horário local acontece na tela</td></tr>
+<tr><td>Tempo dentro do diagnóstico</td><td><code>second</code> conta os segundos desde o início; <code>slot</code> é o segundo dividido por 5</td></tr>
+<tr><td>Unidades</td><td>No nome do campo: <code>_us</code> microssegundos, <code>_ms</code> milissegundos, <code>_bps</code> bits por segundo, <code>_mbps</code> megabits por segundo, <code>_bytes</code>, <code>_pct</code></td></tr>
+<tr><td>Lógicos</td><td>Inteiro 0 ou 1, com <code>CHECK</code></td></tr>
+<tr><td>Séries</td><td>Tabelas <code>WITHOUT ROWID</code> com chave composta, que já serve de índice</td></tr>
+</tbody></table>
+<h2>As tabelas</h2>
+<table><thead><tr><th>Grupo</th><th>Tabela</th><th>O que guarda</th></tr></thead><tbody>
+<tr><td>Diagnóstico</td><td><code>sessions</code></td><td>Cada diagnóstico, com situação, placa usada e nota</td></tr>
+<tr><td>Diagnóstico</td><td><code>targets</code></td><td>Destinos medidos: roteador, operadora e internet</td></tr>
+<tr><td>Diagnóstico</td><td><code>incidents</code></td><td>Instabilidades encontradas</td></tr>
+<tr><td>Séries</td><td><code>ping_samples</code>, <code>link_samples</code>, <code>dns_samples</code>, <code>traffic_samples</code></td><td>Medições ao longo do tempo</td></tr>
+<tr><td>Cadastro</td><td><code>apps</code></td><td>Programas e serviços já vistos</td></tr>
+<tr><td>Velocidade</td><td><code>speed_tests</code></td><td>Testes rápidos e os feitos durante diagnósticos</td></tr>
+<tr><td>Correções</td><td><code>remedy_runs</code></td><td>Correções aplicadas e o estado anterior</td></tr>
+<tr><td>Sistema</td><td><code>settings</code>, <code>schema_migrations</code></td><td>Ajustes do usuário e versão do banco</td></tr>
+</tbody></table>
+
+<h1>Diagrama de relacionamentos</h1>
+<p class="abertura">O diagnóstico (<code>sessions</code>) é o centro. A letra N marca o lado "muitos" de cada ligação.</p>
+<div class="diagrama">{{diagrama}}</div>
+
+<h1>Relacionamentos</h1>
+<table class="pares"><thead><tr><th>De</th><th>Para</th><th>Tipo</th><th>Ao excluir</th></tr></thead><tbody>
+<tr><td><code>sessions</code></td><td><code>targets</code></td><td>1 para N</td><td>Exclui os destinos</td></tr>
+<tr><td><code>targets</code></td><td><code>ping_samples</code></td><td>1 para N</td><td>Exclui as amostras</td></tr>
+<tr><td><code>sessions</code></td><td><code>link_samples</code><br><code>dns_samples</code><br><code>traffic_samples</code></td><td>1 para N</td><td>Exclui as amostras</td></tr>
+<tr><td><code>sessions</code></td><td><code>incidents</code></td><td>1 para N</td><td>Exclui as instabilidades</td></tr>
+<tr><td><code>sessions</code></td><td><code>speed_tests</code></td><td>1 para N, opcional</td><td>Exclui os testes feitos no diagnóstico. Testes rápidos avulsos têm <code>session_id</code> nulo e ficam</td></tr>
+<tr><td><code>sessions</code></td><td><code>remedy_runs</code></td><td>1 para N, opcional</td><td>Mantém a correção e limpa o vínculo, para ainda dar para desfazer</td></tr>
+<tr><td><code>apps</code></td><td><code>traffic_samples</code><br><code>incidents</code></td><td>1 para N</td><td>Impede a exclusão enquanto houver uso</td></tr>
+</tbody></table>
+
+<h1>Tabelas</h1>
+<p class="abertura">Tipos e chaves deste capítulo são lidos direto da migração, então sempre correspondem ao banco real.</p>
+<h2>sessions</h2>
+<p>Só pode existir um diagnóstico em andamento, garantido por um índice único parcial.</p>
+<dl data-tabela="sessions"><dt>id</dt><dd>Identificador</dd><dt>started_at</dt><dd>Início</dd><dt>ended_at</dt><dd>Fim. Nulo enquanto mede</dd><dt>planned_seconds</dt><dd>Duração escolhida</dd><dt>elapsed_seconds</dt><dd>Duração medida até agora</dd><dt>status</dt><dd><code>running</code>, <code>completed</code>, <code>stopped</code> ou <code>interrupted</code></dd><dt>adapter</dt><dd>JSON com a placa, o Wi-Fi, o roteador e o DNS no início da medição</dd><dt>isp</dt><dd>Operadora identificada</dd><dt>per_app</dt><dd>1 se houve leitura por programa</dd><dt>score</dt><dd>Nota de 0 a 100, para a lista do histórico</dd><dt>grade</dt><dd><code>stable</code>, <code>good</code>, <code>unstable</code> ou <code>bad</code></dd><dt>incident_count</dt><dd>Total de instabilidades, para a lista</dd></dl>
+<p>Índices: <code>idx_sessions_started (started_at DESC)</code> e <code>idx_sessions_single_running (status) WHERE status = 'running'</code>, único.</p>
+<h2>targets</h2>
+<dl data-tabela="targets"><dt>id</dt><dd>Identificador</dd><dt>session_id</dt><dd>Diagnóstico</dd><dt>kind</dt><dd><code>gateway</code>, <code>isp</code> ou <code>internet</code></dd><dt>address</dt><dd>Endereço IP medido</dd><dt>label</dt><dd>Nome mostrado na tela</dd></dl>
+<p>Um endereço não se repete no mesmo diagnóstico: <code>UNIQUE (session_id, address)</code>.</p>
+<h2>ping_samples</h2>
+<dl data-tabela="ping_samples"><dt>target_id</dt><dd>Destino</dd><dt>second</dt><dd>Segundo da medição</dd><dt>rtt_us</dt><dd>Tempo de resposta em microssegundos. Nulo quando não houve resposta</dd></dl>
+<h2>link_samples</h2>
+<dl data-tabela="link_samples"><dt>session_id</dt><dd>Diagnóstico</dd><dt>second</dt><dd>Segundo da medição</dd><dt>down_bps</dt><dd>Tráfego recebido</dd><dt>up_bps</dt><dd>Tráfego enviado</dd><dt>signal_pct</dt><dd>Sinal do Wi-Fi. Zero no cabo</dd><dt>testing</dt><dd>1 durante um teste de velocidade do Sismo. A análise ignora esses segundos</dd></dl>
+<h2>dns_samples</h2>
+<dl data-tabela="dns_samples"><dt>session_id</dt><dd>Diagnóstico</dd><dt>second</dt><dd>Segundo da consulta</dd><dt>elapsed_us</dt><dd>Duração da consulta. Nulo quando falhou</dd></dl>
+<h2>apps</h2>
+<dl data-tabela="apps"><dt>id</dt><dd>Identificador</dd><dt>key</dt><dd>Nome do executável em minúsculas ou <code>service:nome</code> para serviços</dd><dt>name</dt><dd>Nome amigável</dd><dt>publisher</dt><dd>Fabricante informado no arquivo</dd><dt>path</dt><dd>Caminho com as pastas pessoais trocadas por variáveis, como <code>%LOCALAPPDATA%</code></dd><dt>kind</dt><dd><code>program</code> ou <code>system</code></dd></dl>
+<h2>traffic_samples</h2>
+<p>Só há linha quando o programa usou a rede naqueles 5 segundos. Regravar o mesmo intervalo soma os valores.</p>
+<dl data-tabela="traffic_samples"><dt>session_id</dt><dd>Diagnóstico</dd><dt>app_id</dt><dd>Programa</dd><dt>slot</dt><dd>Intervalo de 5 segundos</dd><dt>down_bytes</dt><dd>Recebido da internet</dd><dt>up_bytes</dt><dd>Enviado para a internet</dd><dt>local_bytes</dt><dd>Tráfego dentro da rede de casa</dd><dt>retransmits</dt><dd>Retransmissões TCP</dd></dl>
+<p>Índice: <code>idx_traffic_app (app_id)</code>.</p>
+<h2>speed_tests</h2>
+<dl data-tabela="speed_tests"><dt>id</dt><dd>Identificador</dd><dt>session_id</dt><dd>Diagnóstico, ou nulo no teste rápido</dd><dt>second</dt><dd>Segundo do diagnóstico em que o teste começou</dd><dt>started_at</dt><dd>Início</dd><dt>provider</dt><dd><code>cloudflare</code> ou <code>librespeed</code></dd><dt>server</dt><dd>Nome do servidor</dd><dt>location</dt><dd>Cidade do servidor</dd><dt>isp</dt><dd>Operadora</dd><dt>connection</dt><dd>Tipo de conexão: <code>wifi</code>, <code>ethernet</code>, <code>mobile</code>, <code>vpn</code> ou <code>other</code></dd><dt>mode</dt><dd><code>multi</code> ou <code>single</code></dd><dt>ping_ms</dt><dd>Mediana com a conexão parada</dd><dt>jitter_ms</dt><dd>Oscilação</dd><dt>loss_pct</dt><dd>Perda de pacotes</dd><dt>down_mbps</dt><dd>Download</dd><dt>up_mbps</dt><dd>Upload</dd><dt>loaded_down_ms</dt><dd>Ping durante o download</dd><dt>loaded_up_ms</dt><dd>Ping durante o upload</dd><dt>bytes_used</dt><dd>Dados consumidos pelo teste</dd></dl>
+<p>Índices: <code>idx_speed_started (started_at DESC)</code> e <code>idx_speed_session (session_id)</code>, só para linhas com diagnóstico.</p>
+<h2>incidents</h2>
+<dl data-tabela="incidents"><dt>id</dt><dd>Identificador</dd><dt>session_id</dt><dd>Diagnóstico</dd><dt>kind</dt><dd><code>outage</code>, <code>loss</code>, <code>latency</code>, <code>jitter</code>, <code>dns</code> ou <code>local</code></dd><dt>origin</dt><dd><code>local</code>, <code>congestion</code>, <code>isp</code>, <code>route</code>, <code>dns</code> ou <code>unknown</code></dd><dt>severity</dt><dd>De 1 (leve) a 3 (queda)</dd><dt>from_second</dt><dd>Primeiro segundo</dd><dt>to_second</dt><dd>Último segundo, incluído</dd><dt>peak_ms</dt><dd>Maior tempo de resposta</dd><dt>loss_pct</dt><dd>Perda no período</dd><dt>link_usage_pct</dt><dd>Quanto da conexão estava em uso</dd><dt>app_id</dt><dd>Programa que mais usava, quando a conexão estava cheia</dd></dl>
+<p>Índice: <code>idx_incidents_session (session_id, from_second)</code>.</p>
+<h2>remedy_runs</h2>
+<dl data-tabela="remedy_runs"><dt>id</dt><dd>Identificador</dd><dt>remedy_id</dt><dd>Correção do catálogo, como <code>fast-dns</code></dd><dt>session_id</dt><dd>Diagnóstico que sugeriu a correção</dd><dt>started_at</dt><dd>Início</dd><dt>finished_at</dt><dd>Fim</dd><dt>outcome</dt><dd><code>running</code>, <code>done</code>, <code>failed</code> ou <code>restart</code></dd><dt>message</dt><dd>Texto mostrado ao usuário</dd><dt>before_ms</dt><dd>Resposta antes</dd><dt>after_ms</dt><dd>Resposta depois</dd><dt>before_loss</dt><dd>Perda antes, em %</dd><dt>after_loss</dt><dd>Perda depois, em %</dd><dt>undo_data</dt><dd>JSON com o estado anterior do Windows</dd><dt>undone_at</dt><dd>Quando foi desfeita</dd></dl>
+<p>Índice: <code>idx_remedy_started (started_at DESC)</code>.</p>
+<h2>settings</h2>
+<dl data-tabela="settings"><dt>key</dt><dd>Nome do grupo. Hoje só <code>app</code></dd><dt>value</dt><dd>JSON com tema, modo de exibição, plano contratado, retenção e privacidade</dd></dl>
+
+<h1>Regras de consistência</h1>
+<table><thead><tr><th>Regra</th><th>Onde é garantida</th></tr></thead><tbody>
+<tr><td>Um diagnóstico em andamento por vez</td><td>Índice único parcial</td></tr>
+<tr><td>Destinos nascem junto com o diagnóstico</td><td>Mesma transação</td></tr>
+<tr><td>Uma amostra por destino e segundo</td><td>Chave primária composta</td></tr>
+<tr><td>Instabilidades batem com a nota e o total</td><td>Apagadas e gravadas de novo na mesma transação que encerra o diagnóstico</td></tr>
+<tr><td>Diagnóstico interrompido não some</td><td>Ao abrir, o Sismo analisa o que foi gravado e muda a situação para <code>interrupted</code></td></tr>
+<tr><td>Correção desfazível não é apagada</td><td>A limpeza ignora linhas com <code>undo_data</code> que ainda não foram desfeitas</td></tr>
+<tr><td>Migração pela metade não existe</td><td>O roteiro e o registro da versão ficam na mesma transação</td></tr>
+</tbody></table>
+
+<h1>Volume e retenção</h1>
+<p class="abertura">Medido com o conjunto de demonstração: quatro destinos e oito programas.</p>
+<table><thead><tr><th>Duração</th><th class="n">Pings</th><th class="n">Tamanho do arquivo</th><th class="n">Ler tudo</th></tr></thead><tbody>
+<tr><td>1 hora</td><td class="n">14.400</td><td class="n">532 KB</td><td class="n">23 ms</td></tr>
+<tr><td>3 horas</td><td class="n">43.200</td><td class="n">1.412 KB</td><td class="n">70 ms</td></tr>
+</tbody></table>
+<p>Um diagnóstico de 1 hora por dia ocupa perto de 48 MB nos 90 dias do ajuste padrão. A limpeza roda ao abrir o programa e remove diagnósticos, testes e correções vencidos, além de programas que não aparecem mais em nenhuma medição. <b>Apagar histórico</b> também devolve o espaço ao disco com <code>VACUUM</code>.</p>
+
+<h1>Cópia de segurança e recuperação</h1>
+<h2>Copiar</h2>
+<p>Feche o Sismo e copie <code>sismo.db</code>. Com o programa aberto, copie também <code>sismo.db-wal</code> e <code>sismo.db-shm</code>, ou use o comando do SQLite, que gera uma cópia íntegra:</p>
+<pre><code>sqlite3 "%LOCALAPPDATA%\Sismo\sismo.db" "VACUUM INTO 'copia.db'"</code></pre>
+<h2>Conferir</h2>
+<pre><code>sqlite3 sismo.db "PRAGMA integrity_check; PRAGMA foreign_key_check;"</code></pre>
+<h2>Recomeçar</h2>
+<p>Com o Sismo fechado, renomeie <code>sismo.db</code>. Ele cria um banco vazio ao abrir. Desfaça antes as correções que quiser reverter, porque o estado anterior delas fica no banco antigo.</p>
+
+<h1>Como evoluir o banco</h1>
+<h2>Nova migração</h2>
+<ol><li>Crie <code>internal/store/migrations/0002_nome.sql</code>. O número define a ordem.</li><li>Nunca altere uma migração já publicada.</li><li>Prefira acrescentar campos com valor padrão. Para mudar tipo ou restrição, crie a tabela nova, copie os dados e troque os nomes.</li><li>Rode <code>go test ./internal/store</code> e gere os PDFs de novo com <code>python scripts/gerar-pdfs.py</code>.</li></ol>
+<h2>Resumo por minuto</h2>
+<p>Se o histórico passar de um ano, crie uma tabela com o resumo de cada minuto (mediana, p95, perda, tráfego) e apague as amostras brutas depois de 30 dias. Os gráficos longos leem o resumo; os recentes, as amostras.</p>
+<h2>Vários computadores</h2>
+<p>O SQLite atende bem um computador. Para reunir medições de uma empresa ou de vários clientes, a sugestão é manter o arquivo local como fila e enviar os dados a um servidor PostgreSQL:</p>
+<table><thead><tr><th>Ponto</th><th>Sugestão</th></tr></thead><tbody>
+<tr><td>Identificação</td><td>Novas tabelas <code>organizations</code> e <code>devices</code>. <code>sessions</code>, <code>speed_tests</code> e <code>remedy_runs</code> ganham <code>device_id</code></td></tr>
+<tr><td>Chaves</td><td>UUIDv7 gerado no computador, para enviar de novo sem duplicar</td></tr>
+<tr><td>Séries</td><td>Partição mensal em <code>ping_samples</code>, <code>link_samples</code> e <code>traffic_samples</code>, com índice BRIN no tempo. A retenção vira exclusão de partição</td></tr>
+<tr><td>JSON</td><td><code>adapter</code> passa a <code>JSONB</code></td></tr>
+<tr><td>Isolamento</td><td>Row Level Security por organização</td></tr>
+<tr><td>Envio</td><td>Lotes assinados por dispositivo, com confirmação antes de marcar como enviado</td></tr>
+<tr><td>Privacidade</td><td>Nome do Wi-Fi, endereços e caminhos de programas ficam no computador. O envio precisa de consentimento</td></tr>
+</tbody></table>
+<div class="aviso"><b>Quando mudar.</b> Só vale a pena com mais de um computador para acompanhar. Para uso individual, o modelo atual é mais simples, mais rápido e não expõe nada na rede.</div>

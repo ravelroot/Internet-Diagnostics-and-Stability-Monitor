@@ -1,0 +1,251 @@
+<h1>Visão geral</h1>
+<p class="abertura">O Sismo mede a internet do seu computador e explica o que encontrou. Ele funciona como um sismógrafo: fica ligado, registra cada tremor da conexão e mostra de onde veio.</p>
+<h2>Para que serve</h2>
+<p>Um teste de velocidade comum mostra só o instante em que você clicou. Quedas curtas, travadas em chamadas e lentidão que vai e volta não aparecem nele. O Sismo resolve isso com duas medições:</p>
+<ul>
+<li><b>Teste rápido:</b> meio minuto. Mede download, upload, ping, oscilação e perda de pacotes.</li>
+<li><b>Diagnóstico completo:</b> uma hora por padrão. Testa a conexão a cada segundo, mede quanto cada programa usa e relaciona o uso com as instabilidades.</li>
+</ul>
+<p>O resultado aparece em dois modos. O <b>simples</b> diz o que aconteceu, o que funciona e o que fazer. O <b>técnico</b> traz gráficos, percentis e tabelas para quem entende de redes.</p>
+<h2>O que o Sismo faz</h2>
+<ul>
+<li>Registra quedas, perda de pacotes, resposta lenta, oscilação, falhas de DNS e instabilidade na rede de casa.</li>
+<li>Separa a origem de cada falha: dentro de casa, operadora, depois da operadora, conexão cheia ou DNS.</li>
+<li>Mostra todos os programas e serviços do Windows que usam a internet, com o consumo de cada um e se atrapalharam.</li>
+<li>Sugere soluções passo a passo e aplica correções no Windows com um clique, sem abrir terminal. As que trocam o DNS, a energia do Wi-Fi e o limite de atualizações podem ser desfeitas.</li>
+<li>Salva relatórios em PDF, página HTML e planilha CSV, além de um texto pronto para enviar à operadora.</li>
+<li>Guarda o histórico no próprio computador para comparar os dias.</li>
+</ul>
+<h2>Ferramentas usadas</h2>
+<table><thead><tr><th>Ferramenta</th><th>Versão</th><th>Papel no projeto</th></tr></thead><tbody>
+<tr><td>Go</td><td>1.26 ou mais recente</td><td>Linguagem do aplicativo. Gera um único executável, sem instalador nem dependências</td></tr>
+<tr><td>Microsoft Edge WebView2</td><td>Evergreen</td><td>Mostra a interface. Já vem no Windows 11 e na maioria dos Windows 10</td></tr>
+<tr><td>go-webview2</td><td>1.0.23</td><td>Liga o Go ao WebView2</td></tr>
+<tr><td>SQLite (go-sqlite3)</td><td>0.39.0</td><td>Banco de dados local, em Go puro</td></tr>
+<tr><td>fpdf</td><td>0.9.0</td><td>Relatório em PDF</td></tr>
+<tr><td>Event Tracing for Windows</td><td>do sistema</td><td>Consumo de rede por programa</td></tr>
+<tr><td>Windows PowerShell</td><td>5.1</td><td>Executa as correções, sem janela</td></tr>
+<tr><td>HTML, CSS e JavaScript</td><td>sem framework</td><td>Interface, servida de dentro do executável</td></tr>
+</tbody></table>
+<h2>Identidade visual</h2>
+<p>O Sismo usa o padrão "caixa única" do Bento e do Turno: mesa clara, blocos numa única caixa com divisórias finas e uma tampa preta para o que mais importa. Na tampa fica o traço do sismógrafo. Cada linha é um trecho de tempo: linha reta é conexão estável, tremor é instabilidade e bloco cheio é queda.</p>
+<table><thead><tr><th>Cor</th><th>Uso</th></tr></thead><tbody>
+<tr><td><code>#F5F4F4</code></td><td>Mesa: fundo, menu e cabeçalho</td></tr><tr><td><code>#FFFFFF</code></td><td>Caixa: blocos, tabelas e formulários</td></tr><tr><td><code>#E8E7E6</code></td><td>Paredes e divisórias</td></tr><tr><td><code>#000000</code></td><td>Texto, tampa, marca e botões principais</td></tr><tr><td><code>#F0A08E</code></td><td>Tremores e quedas na tampa</td></tr><tr><td><code>#3E6B2A</code>, <code>#7A5A12</code>, <code>#9B2F1E</code></td><td>Bom, atenção e ruim</td></tr><tr><td><code>#2F7893</code></td><td>Segunda linha dos gráficos técnicos</td></tr>
+</tbody></table>
+
+<h1>Conceitos</h1>
+<p class="abertura">Os termos abaixo aparecem nas telas, nos relatórios e no restante deste manual.</p>
+<table><thead><tr><th>Termo</th><th>O que significa</th></tr></thead><tbody>
+<tr><td>Resposta (ping, RTT)</td><td>Tempo que um sinal leva para ir até um servidor e voltar, em milissegundos. Quanto menor, melhor.</td></tr>
+<tr><td>Oscilação (jitter)</td><td>Quanto o tempo de resposta varia de uma medição para a outra. Oscilação alta corta voz e vídeo.</td></tr>
+<tr><td>Perda de pacotes</td><td>Parte dos dados que não chega. Acima de 1% já causa travadas em chamadas e jogos.</td></tr>
+<tr><td>Download e upload</td><td>Velocidade para receber e para enviar, em megabits por segundo (Mbps).</td></tr>
+<tr><td>Conexão cheia</td><td>Momento em que os programas usam quase toda a velocidade disponível.</td></tr>
+<tr><td>Bufferbloat</td><td>Aumento da resposta quando a conexão está cheia. A nota vai de A (sem efeito) a F (trava tudo).</td></tr>
+<tr><td>DNS</td><td>Serviço que transforma o nome do site no endereço dele. Se falha, os sites não abrem mesmo com internet.</td></tr>
+<tr><td>p95 e p99</td><td>Valor que 95% ou 99% das medições não passaram. Mostra os piores momentos sem o exagero do máximo.</td></tr>
+<tr><td>MOS</td><td>Estimativa da qualidade de voz, de 1 a 4,5. Acima de 4 a conversa é boa.</td></tr>
+<tr><td>Retransmissão TCP</td><td>Dado que um programa precisou enviar de novo porque o primeiro não chegou.</td></tr>
+<tr><td>Origem</td><td>Lugar onde a falha começou: casa, operadora, depois da operadora, conexão cheia ou DNS.</td></tr>
+</tbody></table>
+
+<h1>Instalar e abrir</h1>
+<p class="abertura">O Sismo é um arquivo só. Não há instalador: baixe, abra e use.</p>
+<h2>Requisitos</h2>
+<ul><li>Windows 10 (versão 1809 ou mais recente) ou Windows 11, de 64 bits.</li><li>WebView2 da Microsoft. Se faltar, o Sismo avisa e diz onde baixar.</li><li>Conta de administrador para ver o consumo por programa e aplicar todas as correções.</li></ul>
+<h2>Primeiro uso</h2>
+<ol><li>Baixe o <code>Sismo-1.0.0.exe</code> na página de Releases ou na raiz do repositório.</li><li>Dê dois cliques no arquivo.</li><li>Confirme o pedido de permissão do Windows.</li><li>Clique em <b>Medir velocidade</b> para um teste rápido ou em <b>Começar diagnóstico</b> para a medição de uma hora.</li></ol>
+<div class="aviso"><b>Aviso do Windows.</b> O executável não tem assinatura digital paga, então o SmartScreen pode mostrar "O Windows protegeu o computador". Clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>. Se preferir, confira antes o código SHA-256 publicado na Release ou compile o programa a partir do código.</div>
+<h2>Permissão de administrador</h2>
+<p>O Windows só informa quanto cada programa usa da rede para quem é administrador. Por isso o Sismo pede essa permissão ao abrir. Numa conta comum ele abre em <b>modo limitado</b>: mede tudo o que se refere à conexão, mas não mostra o consumo por programa nem aplica correções que mudam o sistema. O botão <b>Reabrir como administrador</b> aparece nas telas afetadas.</p>
+<h2>Onde ficam os dados</h2>
+<table><thead><tr><th>Item</th><th>Local</th></tr></thead><tbody>
+<tr><td>Banco de dados</td><td><code>%LOCALAPPDATA%\Sismo\sismo.db</code></td></tr><tr><td>Registro de eventos</td><td><code>%LOCALAPPDATA%\Sismo\sismo.log</code></td></tr><tr><td>Dados do WebView2</td><td><code>%LOCALAPPDATA%\Sismo\webview</code></td></tr><tr><td>Relatórios salvos</td><td>Documentos, pasta <code>Sismo</code></td></tr></tbody></table>
+<h2>Remover</h2>
+<p>Desfaça as correções que quiser reverter na tela <b>Soluções</b>. Depois apague o executável e a pasta <code>%LOCALAPPDATA%\Sismo</code>. O Sismo não grava nada no registro do Windows além das correções que você aplicar.</p>
+<h2>Compilar a partir do código</h2>
+<p>Com o Go instalado, na raiz do projeto:</p>
+<pre><code>.\scripts\compilar.ps1</code></pre>
+<p>O script roda os testes e gera <code>Sismo-1.0.0.exe</code>. O ícone, o manifesto e os dados de versão já vêm prontos em <code>cmd/sismo/recursos_windows_amd64.syso</code>.</p>
+
+<h1>Guia das telas</h1>
+<p class="abertura">As imagens deste capítulo usam dados de demonstração.</p>
+<h2>Início</h2>
+<figure><img src="../images/inicio.png"><figcaption>O último diagnóstico na tampa, as duas medições ao lado e o resumo da conexão embaixo.</figcaption></figure>
+<p>Passe o mouse sobre o traço para ver o horário e o tempo de resposta de cada ponto. <b>Ver resultado</b> abre o relatório completo.</p>
+<h2>Teste rápido</h2>
+<figure><img src="../images/teste-rapido.png"><figcaption>Resultado do teste, com a curva do download e a avaliação por tipo de uso.</figcaption></figure>
+<ul><li><b>Várias conexões</b> mede a capacidade total, como baixar vários arquivos ao mesmo tempo.</li><li><b>Uma conexão</b> mostra a velocidade de um único download e ajuda a achar limitações do roteador ou da rota.</li><li><b>Detalhes técnicos</b> traz ping com a conexão em uso, bufferbloat, jitter, servidor e operadora.</li></ul>
+<h2>Diagnóstico</h2>
+<figure><img src="../images/diagnostico-comecar.png"><figcaption>Escolha da duração: 15 minutos, 30 minutos, 1 hora ou 3 horas.</figcaption></figure>
+<figure><img src="../images/diagnostico-ao-vivo.png"><figcaption>Medição em andamento. O ponto branco marca o instante atual.</figcaption></figure>
+<p>Pode usar o computador normalmente e trocar de tela. O Sismo impede que o Windows durma durante a medição. Se o computador dormir mesmo assim, como ao fechar a tampa do notebook, o intervalo fica sem dados e não conta como queda. <b>Encerrar agora</b> gera o resultado com o que já foi medido.</p>
+<h2>Resultado simples</h2>
+<figure><img src="../images/resultado-simples.png"><figcaption>Modo simples: resumo em uma frase, traço da conexão, para que ela serve e o que fazer.</figcaption></figure>
+<ul><li><b>Para que ela serve hoje</b> avalia navegação, vídeo, chamadas, jogos e envio de arquivos.</li><li><b>O que fazer</b> lista as soluções da mais importante para a menos importante. Quando o Sismo pode resolver, aparece <b>Corrigir agora</b>.</li><li><b>Quem usou a internet</b> mostra o consumo de cada programa e se ele causou instabilidade.</li><li><b>O que aconteceu</b> é a linha do tempo das falhas.</li><li><b>Texto pronto para a operadora</b> aparece quando a falha está na rede dela.</li></ul>
+<h2>Resultado técnico</h2>
+<figure><img src="../images/resultado-tecnico.png"><figcaption>Modo técnico: latência, uso da conexão e perda na mesma escala de tempo, com as instabilidades marcadas.</figcaption></figure>
+<p>Abaixo dos gráficos ficam os destinos medidos com mínimo, média, mediana, p95, p99, máximo e jitter; disponibilidade, MOS, DNS e bufferbloat; os testes de velocidade; cada instabilidade com pico, perda e uso da conexão; e os programas com retransmissões TCP e o RTT com o programa ativo e ocioso.</p>
+<h2>Programas</h2>
+<figure><img src="../images/programas.png"><figcaption>Consumo de cada programa agora, no último minuto e desde que o Sismo abriu.</figcaption></figure>
+<p>Processos do mesmo programa aparecem somados. Serviços do Windows aparecem pelo nome do serviço, não como "svchost". <b>Fechar</b> pede para o programa encerrar, como o X da janela, e ele ainda pode avisar sobre algo não salvo.</p>
+<h2>Soluções</h2>
+<figure><img src="../images/solucoes.png"><figcaption>Correções disponíveis e o que já foi feito, com o botão Desfazer.</figcaption></figure>
+<h2>Histórico</h2>
+<figure><img src="../images/historico.png"><figcaption>Diagnósticos e testes de velocidade guardados neste computador.</figcaption></figure>
+<h2>Ajustes</h2>
+<figure><img src="../images/ajustes.png"><figcaption>Aparência, plano contratado, privacidade e histórico.</figcaption></figure>
+<p>Informe a velocidade do seu plano para o Sismo mostrar quanto dela chega até você. Desligue os testes no meio do diagnóstico se a sua internet tem limite de dados.</p>
+
+<h1>Como o diagnóstico funciona</h1>
+<p class="abertura">O Sismo mede vários pontos do caminho ao mesmo tempo. Quando algo falha, ele compara os pontos para saber onde o problema começou.</p>
+<h2>O que é medido</h2>
+<table><thead><tr><th>Medição</th><th>Intervalo</th><th>Como</th></tr></thead><tbody>
+<tr><td>Roteador</td><td>1 s</td><td>ICMP para o gateway da placa de rede ativa</td></tr>
+<tr><td>Operadora</td><td>1 s</td><td>ICMP para o primeiro equipamento depois do roteador que responde, encontrado com TTL crescente</td></tr>
+<tr><td>Internet</td><td>1 s</td><td>ICMP para <code>1.1.1.1</code> e <code>8.8.8.8</code>. Vale a melhor resposta das duas</td></tr>
+<tr><td>DNS</td><td>5 s</td><td>Consulta direta ao servidor configurado no Windows</td></tr>
+<tr><td>Uso da conexão</td><td>1 s</td><td>Soma do tráfego dos programas; sem permissão de administrador, contadores da placa</td></tr>
+<tr><td>Programas</td><td>1 s, gravado a cada 5 s</td><td>Provedor <code>Microsoft-Windows-Kernel-Network</code> do ETW</td></tr>
+<tr><td>Sinal do Wi-Fi</td><td>5 s</td><td>API nativa de WLAN do Windows</td></tr>
+<tr><td>Velocidade</td><td>4 vezes em 1 hora</td><td>Início, um terço, dois terços e fim. Medições com menos de 25 minutos fazem só dois testes</td></tr>
+</tbody></table>
+<p>Os segundos em que o próprio Sismo testa a velocidade, com dois segundos de folga, não entram na análise. Assim o teste não vira uma falsa instabilidade.</p>
+<h2>Quando algo vira instabilidade</h2>
+<table><thead><tr><th>Tipo</th><th>Regra</th></tr></thead><tbody>
+<tr><td>Internet caiu</td><td>Nenhum destino da internet responde por 3 segundos ou mais</td></tr>
+<tr><td>Resposta lenta</td><td>Mediana móvel de 5 s acima do limite por 5 segundos ou mais. O limite é o maior valor entre 1,8 vez o normal e o normal mais 35 ms</td></tr>
+<tr><td>Perda de pacotes</td><td>4% ou mais de perda numa janela de 30 s, com pelo menos 3 pacotes perdidos</td></tr>
+<tr><td>Oscilação</td><td>Variação média acima de 15 ms e de 4 vezes o normal por 10 segundos ou mais</td></tr>
+<tr><td>Rede de casa instável</td><td>Roteador acima de 25 ms e de 5 vezes o normal por 5 segundos ou mais</td></tr>
+<tr><td>Falha ao encontrar sites</td><td>Duas consultas DNS seguidas sem resposta com a internet funcionando</td></tr>
+</tbody></table>
+<p>O "normal" é a mediana do próprio diagnóstico. Por isso o Sismo funciona bem tanto em fibra quanto em rádio ou satélite.</p>
+<h2>Como a origem é definida</h2>
+<div class="diagrama"><svg viewBox="0 0 700 196" xmlns="http://www.w3.org/2000/svg"><defs><marker id="s" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs><g fill="#fff" stroke="#000"><rect x="2" y="24" width="128" height="46" rx="5"/><rect x="182" y="24" width="140" height="46" rx="5"/><rect x="374" y="24" width="140" height="46" rx="5"/><rect x="566" y="24" width="132" height="46" rx="5" fill="#000"/><rect x="2" y="136" width="128" height="46" rx="5" fill="#000"/><rect x="182" y="136" width="140" height="46" rx="5" fill="#000"/><rect x="374" y="136" width="140" height="46" rx="5" fill="#000"/></g><g stroke="#000" fill="none" marker-end="url(#s)"><path d="M130 47H180"/><path d="M322 47H372"/><path d="M514 47H564"/><path d="M66 70V134"/><path d="M252 70V134"/><path d="M444 70V134"/></g><g font-size="11.5" text-anchor="middle"><text x="66" y="44">O roteador</text><text x="66" y="58">também falhou?</text><text x="252" y="44">A conexão estava</text><text x="252" y="58">65% cheia ou mais?</text><text x="444" y="44">A operadora</text><text x="444" y="58">também falhou?</text><g fill="#fff"><text x="632" y="44">Depois da</text><text x="632" y="58">operadora</text><text x="66" y="163">Dentro da sua casa</text><text x="252" y="163">Conexão cheia</text><text x="444" y="163">Operadora</text></g></g><g font-size="10.5" fill="#4D4B4B"><text x="146" y="41">não</text><text x="338" y="41">não</text><text x="530" y="41">não</text><text x="72" y="106">sim</text><text x="258" y="106">sim</text><text x="450" y="106">sim</text></g></svg></div>
+<p>Se o roteador não responde a ping, a primeira pergunta é pulada. Se só o equipamento da operadora não responde, as falhas em que o roteador respondia são atribuídas a ela. Se nenhum dos dois responde, a origem fica como "não identificada", em vez de um palpite.</p>
+<h2>Relação com os programas</h2>
+<table><thead><tr><th>Avaliação</th><th>Quando aparece</th></tr></thead><tbody>
+<tr><td>Causou instabilidade</td><td>A conexão estava cheia e o programa respondia por 40% ou mais do tráfego naquele momento</td></tr>
+<tr><td>Pode estar atrapalhando</td><td>Com o programa ativo por 30 segundos ou mais, a resposta típica sobe pelo menos 15 ms e 40%</td></tr>
+<tr><td>Usa bastante, sem atrapalhar</td><td>Usou 25% ou mais do tráfego e a resposta não piorou</td></tr>
+<tr><td>Não atrapalhou</td><td>Nenhuma das situações acima</td></tr>
+</tbody></table>
+<div class="aviso"><b>Limite do método.</b> O Sismo mostra coincidência forte no tempo, não prova de causa. Outros aparelhos da casa também enchem a conexão, e o computador não consegue vê-los. Nesse caso a resposta sobe sem que nenhum programa local apareça como responsável.</div>
+<h2>Nota da conexão</h2>
+<p>A nota começa em 100 e perde pontos por perda de pacotes (até 30), quedas (até 35), tempo instável (até 25), número de instabilidades (até 20), resposta alta (até 15), oscilação (até 15), velocidade abaixo de 70% do plano (até 10) e falhas de DNS (até 8). De 90 a 100 é estável; de 75 a 89, boa com pequenos tremores; de 50 a 74, instável; abaixo de 50, muito instável.</p>
+
+<h1>Teste de velocidade</h1>
+<p class="abertura">O teste usa o servidor da Cloudflare mais próximo. Se ele não responder ou recusar, o Sismo passa para o servidor mais rápido da rede LibreSpeed.</p>
+<h2>Etapas</h2>
+<ol><li><b>Servidor:</b> encontra o ponto mais próximo e identifica a operadora por uma consulta DNS pública.</li><li><b>Resposta:</b> 40 pings em 3 segundos dão a mediana, o jitter e a perda.</li><li><b>Download:</b> 10 segundos com 6 conexões, ou 1 no modo de conexão única. Os primeiros 1,8 segundos são descartados, porque a velocidade ainda está subindo.</li><li><b>Upload:</b> mesmo método.</li></ol>
+<p>A velocidade é a média das amostras de 200 ms sem os 20% mais baixos e os 5% mais altos. Durante o download e o upload, o Sismo continua medindo o ping para calcular o bufferbloat.</p>
+<h2>Por que o resultado pode diferir de outros sites</h2>
+<p>Cada serviço usa servidores e contas diferentes. Compare sempre resultados do mesmo aplicativo, no mesmo horário e de preferência com cabo. Os servidores da LibreSpeed ficam hoje fora da América do Sul, então resultados por esse caminho tendem a ser menores.</p>
+<h2>Uso de dados</h2>
+<p>O teste baixa e envia o máximo que a conexão permite por alguns segundos. Em 300 Mbps, só o download de um teste rápido usa cerca de 375 MB. O diagnóstico usa testes mais curtos, de 6 segundos por direção. O consumo exato aparece em cada resultado.</p>
+
+<h1>Correções</h1>
+<p class="abertura">Cada correção é um roteiro fixo que vem dentro do programa. Nada é baixado e nenhum texto digitado vira comando.</p>
+<h2>O que cada uma faz</h2>
+<table><thead><tr><th>Correção</th><th>O que muda no Windows</th><th>Efeito</th><th>Desfaz</th></tr></thead><tbody>
+<tr><td>Limpar endereços guardados</td><td><code>Clear-DnsClientCache</code></td><td>Nenhum</td><td>não precisa</td></tr>
+<tr><td>Usar um DNS mais confiável</td><td><code>Set-DnsClientServerAddress</code> com 1.1.1.1 e 8.8.8.8, e os equivalentes IPv6 se a rede usar IPv6</td><td>Nenhum</td><td>sim</td></tr>
+<tr><td>Pedir um novo endereço ao roteador</td><td>Renovação DHCP pela classe <code>Win32_NetworkAdapterConfiguration</code></td><td>Cai por segundos</td><td>não precisa</td></tr>
+<tr><td>Reiniciar a placa de rede</td><td><code>Restart-NetAdapter</code> na placa ativa</td><td>Cai por segundos</td><td>não precisa</td></tr>
+<tr><td>Manter o Wi-Fi em potência máxima</td><td><code>powercfg</code> no plano de energia atual</td><td>Mais consumo de bateria</td><td>sim</td></tr>
+<tr><td>Limitar atualizações em segundo plano</td><td>Política da Otimização de Entrega: sem compartilhamento e no máximo 20% da velocidade</td><td>Atualizações mais lentas</td><td>sim</td></tr>
+<tr><td>Restaurar o ajuste automático de velocidade</td><td><code>netsh interface tcp set global autotuninglevel=normal</code></td><td>Nenhum</td><td>não</td></tr>
+<tr><td>Redefinir a rede do Windows</td><td><code>netsh winsock reset</code> e <code>netsh int ip reset</code></td><td>Exige reiniciar</td><td>não</td></tr>
+<tr><td>Fechar um programa</td><td>Pedido de fechamento da janela, igual ao X</td><td>Fecha o programa</td><td>não precisa</td></tr>
+</tbody></table>
+<div class="pagina"></div>
+<h2>Como uma correção é aplicada</h2>
+<p>Correções que derrubam a internet ficam bloqueadas durante um diagnóstico. Nas demais, e fora dele, a ordem é sempre esta:</p>
+<ol><li>O Sismo explica o que vai mudar e pede confirmação.</li><li>Mede a resposta da conexão.</li><li>Guarda o estado anterior, quando dá para desfazer, e aplica a mudança em segundo plano.</li><li>Espera a internet voltar, se a correção a derruba, e mede de novo.</li><li>Mostra o antes e o depois e registra tudo em <b>O que já foi feito</b>.</li></ol>
+
+<h1>Relatórios</h1>
+<p class="abertura">Os relatórios vão para a pasta Sismo, dentro de Documentos.</p>
+<table><thead><tr><th>Formato</th><th>Para quem</th><th>Conteúdo</th></tr></thead><tbody>
+<tr><td>PDF</td><td>Operadora, suporte, arquivo</td><td>Resumo, traço da conexão, soluções, linha do tempo, programas, detalhes técnicos e texto para a operadora</td></tr>
+<tr><td>Página HTML</td><td>Ler ou enviar pelo navegador</td><td>O mesmo conteúdo num arquivo único, sem internet e sem scripts</td></tr>
+<tr><td>Planilha CSV</td><td>Análise própria</td><td>Instabilidades, programas e a série de medições. Abre direto no Excel em português</td></tr>
+</tbody></table>
+<h2>Dados pessoais</h2>
+<p>Por padrão, os arquivos saem sem o nome do Wi-Fi e com os endereços da sua rede mascarados. Caminhos de programas nunca mostram o nome da sua conta do Windows: a pasta do usuário aparece como <code>%USERPROFILE%</code>. Dá para desligar a proteção em <b>Ajustes</b>.</p>
+
+<h1>Arquitetura</h1>
+<p class="abertura">O Sismo é um monólito modular em Go. A análise não conhece o Windows, o banco nem a interface, e por isso pode ser testada sozinha.</p>
+<h2>Módulos</h2>
+<div class="diagrama"><svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg"><defs><marker id="m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4D4B4B"/></marker></defs><g fill="#fff" stroke="#BAB7B6"><rect x="2" y="2" width="150" height="44" rx="5"/><rect x="200" y="2" width="150" height="44" rx="5"/><rect x="398" y="2" width="150" height="44" rx="5" fill="#000" stroke="#000"/><rect x="2" y="110" width="128" height="44" rx="5"/><rect x="144" y="110" width="128" height="44" rx="5"/><rect x="286" y="110" width="128" height="44" rx="5"/><rect x="428" y="110" width="128" height="44" rx="5"/><rect x="570" y="110" width="128" height="44" rx="5"/><rect x="2" y="220" width="128" height="44" rx="5"/><rect x="144" y="220" width="128" height="44" rx="5"/><rect x="286" y="220" width="128" height="44" rx="5"/><rect x="428" y="220" width="270" height="44" rx="5" fill="#F5F4F4"/></g><g fill="none" stroke="#4D4B4B" marker-end="url(#m)"><path d="M152 24H198"/><path d="M350 24H396"/><path d="M473 46V78H208V108"/><path d="M473 78H350V108"/><path d="M473 78H492V108"/><path d="M473 78H634V108"/><path d="M473 78H66V108"/><path d="M66 154V218"/><path d="M66 186H208V218"/><path d="M66 186H350V218"/><path d="M492 154V218"/><path d="M634 154V218"/></g><g font-size="11.5" text-anchor="middle"><text x="77" y="21" font-weight="600">ui</text><text x="77" y="36" fill="#4D4B4B" font-size="10">HTML, CSS e JavaScript</text><text x="275" y="21" font-weight="600">shell</text><text x="275" y="36" fill="#4D4B4B" font-size="10">janela e WebView2</text><g fill="#fff"><text x="473" y="21" font-weight="600">app</text><text x="473" y="36" font-size="10">casos de uso e mensagens</text></g><text x="66" y="129" font-weight="600">monitor</text><text x="66" y="144" fill="#4D4B4B" font-size="10">medição contínua</text><text x="208" y="129" font-weight="600">speedtest</text><text x="208" y="144" fill="#4D4B4B" font-size="10">velocidade</text><text x="350" y="129" font-weight="600">remedy</text><text x="350" y="144" fill="#4D4B4B" font-size="10">correções</text><text x="492" y="129" font-weight="600">report</text><text x="492" y="144" fill="#4D4B4B" font-size="10">PDF, HTML e CSV</text><text x="634" y="129" font-weight="600">store</text><text x="634" y="144" fill="#4D4B4B" font-size="10">SQLite</text><text x="66" y="239" font-weight="600">probe</text><text x="66" y="254" fill="#4D4B4B" font-size="10">ICMP, rota e DNS</text><text x="208" y="239" font-weight="600">traffic</text><text x="208" y="254" fill="#4D4B4B" font-size="10">ETW por programa</text><text x="350" y="239" font-weight="600">netinfo</text><text x="350" y="254" fill="#4D4B4B" font-size="10">placa e Wi-Fi</text><text x="563" y="239" font-weight="600">analysis e model</text><text x="563" y="254" fill="#4D4B4B" font-size="10">regras puras, usadas por todos</text></g></svg></div>
+<table><thead><tr><th>Pasta</th><th>Responsabilidade</th></tr></thead><tbody>
+<tr><td><code>cmd/sismo</code></td><td>Ponto de entrada: liga os módulos e abre a janela</td></tr>
+<tr><td><code>cmd/preview</code></td><td>Interface no navegador com dados simulados, em qualquer sistema</td></tr>
+<tr><td><code>internal/analysis</code></td><td>Detecção, origem, programas, nota, textos e recomendações</td></tr>
+<tr><td><code>internal/app</code></td><td>Pedidos da interface, validação e coordenação</td></tr>
+<tr><td><code>internal/monitor</code></td><td>Relógio do diagnóstico, amostrador e gravação em lotes</td></tr>
+<tr><td><code>internal/probe</code>, <code>traffic</code>, <code>netinfo</code></td><td>Leitura do Windows, cada uma atrás de uma interface</td></tr>
+<tr><td><code>internal/speedtest</code></td><td>Provedores e cálculo da velocidade</td></tr>
+<tr><td><code>internal/remedy</code></td><td>Catálogo de correções e execução sem janela</td></tr>
+<tr><td><code>internal/report</code></td><td>Relatórios e ocultação de dados pessoais</td></tr>
+<tr><td><code>internal/store</code></td><td>Banco, migrações e retenção</td></tr>
+<tr><td><code>internal/simulate</code></td><td>Rede simulada para testes e prévia</td></tr>
+<tr><td><code>internal/shell</code>, <code>platform</code></td><td>Janela, tema, instância única e pastas do Windows</td></tr>
+<tr><td><code>ui</code></td><td>Interface embutida no executável</td></tr>
+</tbody></table>
+<h2>Interface e aplicativo</h2>
+<p>A interface envia pedidos em JSON com um número, o método e os parâmetros. O aplicativo responde com o mesmo número. Atualizações ao vivo chegam como eventos: <code>speed.progress</code>, <code>speed.done</code>, <code>session.live</code>, <code>session.done</code> e <code>traffic</code>. Não existe servidor web nem porta aberta: os arquivos da tela são entregues direto da memória ao WebView2.</p>
+<h2>Desempenho e escala</h2>
+<ul><li>Analisar 1 hora de medições leva cerca de 6 ms; 3 horas, 15 ms.</li><li>Uma hora de diagnóstico ocupa cerca de 530 KB no banco; três horas, 1,4 MB.</li><li>As medições são gravadas a cada 5 segundos numa única transação. Se o computador desligar, perde-se no máximo esse intervalo, e o Sismo fecha a medição interrompida ao abrir de novo.</li><li>A leitura por programa só fica ligada durante um diagnóstico ou com a tela Programas aberta.</li><li>Um novo servidor de teste, uma nova correção ou um novo formato de relatório entram sem mexer no resto: basta implementar a interface <code>Provider</code>, incluir um item no catálogo ou um caso em <code>Render</code>.</li></ul>
+
+<h1>Segurança e privacidade</h1>
+<p class="abertura">O Sismo roda com permissão de administrador, então o cuidado principal é que nada de fora consiga dar ordens a ele.</p>
+<h2>Proteções</h2>
+<table><thead><tr><th>Risco</th><th>Proteção</th></tr></thead><tbody>
+<tr><td>Comando injetado</td><td>Só roteiros fixos do catálogo. Parâmetros são números ou nomes conferidos caractere a caractere, e o estado guardado para desfazer é validado de novo antes do uso</td></tr>
+<tr><td>Página maliciosa</td><td>A janela só carrega a origem interna. Mensagens de qualquer outra origem são ignoradas, a política de conteúdo bloqueia recursos externos e todas as permissões do navegador são negadas</td></tr>
+<tr><td>Nome de programa ou rede com código</td><td>A interface nunca monta HTML a partir de texto, os relatórios escapam tudo e a planilha neutraliza fórmulas</td></tr>
+<tr><td>Troca do PowerShell</td><td>O caminho completo da pasta do sistema é usado, sem depender do PATH</td></tr>
+<tr><td>Abertura de arquivo indevido</td><td>Só abre relatórios que ele mesmo gerou naquela sessão</td></tr>
+<tr><td>Tráfego interceptado</td><td>Os testes usam HTTPS com TLS 1.2 ou mais recente e validação de certificado</td></tr>
+<tr><td>Mais de uma cópia aberta</td><td>Instância única: abrir de novo traz a janela existente para a frente</td></tr>
+</tbody></table>
+<h2>O que sai do computador</h2>
+<table><thead><tr><th>Destino</th><th>O que é enviado</th><th>Quando</th></tr></thead><tbody>
+<tr><td><code>1.1.1.1</code> e <code>8.8.8.8</code></td><td>Pings sem conteúdo pessoal</td><td>Diagnóstico e correções</td></tr>
+<tr><td>Servidor DNS do Windows</td><td>Consulta por <code>www.microsoft.com</code></td><td>Diagnóstico</td></tr>
+<tr><td><code>speed.cloudflare.com</code></td><td>Dados aleatórios do teste. O servidor vê o seu endereço público, como qualquer site</td><td>Testes de velocidade</td></tr>
+<tr><td>Servidores LibreSpeed</td><td>O mesmo, só se a Cloudflare falhar</td><td>Testes de velocidade</td></tr>
+<tr><td><code>asn.cymru.com</code>, por DNS</td><td>O seu endereço público, para descobrir o nome da operadora</td><td>Testes de velocidade</td></tr>
+</tbody></table>
+<p>O Sismo não tem conta, telemetria nem envio de relatórios. O endereço público aparece na tela depois do teste e não é gravado. O WebView2 é um componente da Microsoft e segue as políticas de atualização e privacidade dela.</p>
+
+<h1>Testes</h1>
+<p class="abertura">A suíte cobre as regras, o banco, a interface e os pontos em que o programa toca o Windows.</p>
+<pre><code>go test ./...</code></pre>
+<table><thead><tr><th>Área</th><th>O que é verificado</th></tr></thead><tbody>
+<tr><td>Análise</td><td>Seis falhas simuladas em 1 hora precisam ser encontradas com o tipo, a origem e o programa certos; uma hora calma não pode acusar nada</td></tr>
+<tr><td>Medição</td><td>Diagnóstico inteiro acelerado, com o banco e a memória dando o mesmo resultado; encerramento antecipado e recuperação depois de queda</td></tr>
+<tr><td>Velocidade</td><td>Teste completo contra um servidor local, servidor que recusa, cancelamento e troca de provedor</td></tr>
+<tr><td>Correções</td><td>Tentativas de injeção, falta de permissão, desfazer e sintaxe dos roteiros no PowerShell</td></tr>
+<tr><td>Relatórios</td><td>Todos os formatos, dados pessoais ocultos e nomes maliciosos neutralizados</td></tr>
+<tr><td>Windows</td><td>Tamanho das estruturas nativas, ping, leitura por programa e abertura da janela</td></tr>
+</tbody></table>
+<p>Os testes que dependem de um Windows de verdade rodam com a variável abaixo, num terminal de administrador:</p>
+<pre><code>$env:SISMO_TESTE_REAL = "1"; go test ./internal/probe ./internal/traffic ./internal/shell ./internal/remedy</code></pre>
+<p>Para ver a interface sem Windows, com dados simulados:</p>
+<pre><code>go run ./cmd/preview</code></pre>
+<p>A integração contínua roda a suíte no Linux com detector de corrida, repete no Windows com os testes reais e procura vulnerabilidades conhecidas nas dependências com o <code>govulncheck</code>.</p>
+
+<h1>Solução de problemas</h1>
+<table><thead><tr><th>O que aparece</th><th>O que fazer</th></tr></thead><tbody>
+<tr><td>"O Windows protegeu o computador"</td><td>Clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>. Confira o SHA-256 da Release se tiver dúvida.</td></tr>
+<tr><td>"O Sismo precisa do WebView2"</td><td>Instale o Evergreen Bootstrapper em developer.microsoft.com/microsoft-edge/webview2 e abra de novo.</td></tr>
+<tr><td>Programas sem consumo</td><td>O Sismo está em modo limitado. Use <b>Reabrir como administrador</b>.</td></tr>
+<tr><td>"Nenhum servidor de teste respondeu"</td><td>Confira a internet. Muitos testes seguidos podem fazer o servidor recusar por alguns minutos.</td></tr>
+<tr><td>Roteador ou operadora "não responde"</td><td>Alguns equipamentos ignoram ping. O diagnóstico continua, com menos precisão na origem.</td></tr>
+<tr><td>Falta o nome do Wi-Fi</td><td>No Windows 11 recente, ative a localização para aplicativos da área de trabalho em Configurações, Privacidade e segurança.</td></tr>
+<tr><td>Uma VPN está ligada</td><td>O Sismo mede a VPN. Desligue-a para medir a internet da casa.</td></tr>
+<tr><td>Site interno parou depois de trocar o DNS</td><td>Abra <b>Soluções</b> e clique em <b>Desfazer</b>.</td></tr>
+<tr><td>Qualquer outra falha</td><td>Veja o fim do arquivo <code>%LOCALAPPDATA%\Sismo\sismo.log</code>. Antes de compartilhar, remova nomes e endereços.</td></tr>
+</tbody></table>

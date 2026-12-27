@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+<title>Relatório do Sismo, {{.Inicio}}</title>
+<style>
+@font-face{font-family:Titulo;src:url(data:font/ttf;base64,{{.Titulo}})}
+@font-face{font-family:Texto;src:url(data:font/ttf;base64,{{.Texto}});font-weight:400}
+@font-face{font-family:Texto;src:url(data:font/ttf;base64,{{.Forte}});font-weight:600}
+*{box-sizing:border-box;margin:0}
+body{background:#F5F4F4;color:#000;font:15px/1.5 Texto,sans-serif;padding:40px 20px}
+main{max-width:1080px;margin:auto}
+h1{font:44px/1.05 Titulo,sans-serif;text-wrap:balance}
+h2{font:28px/1.1 Titulo,sans-serif;margin:44px 0 14px}
+h3{font-size:15px;font-weight:600}
+p{max-width:75ch}
+.sub{color:#4D4B4B;margin:10px 0 26px}
+.lid{background:#000;color:#fff;border-radius:14px;padding:24px}
+.lid svg{display:block;width:100%;font-family:Texto,sans-serif}
+.lid p{color:#BAB7B6;font-size:13px;margin-top:14px}
+.box{display:grid;gap:1px;background:#E8E7E6;border:1px solid #E8E7E6;border-radius:14px;overflow:hidden}
+.box>*{background:#fff;padding:18px 20px}
+.four{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:14px}
+.big{font:34px/1.1 Titulo,sans-serif;display:block;margin-top:8px}
+.muted{color:#4D4B4B}
+.good{color:#3E6B2A}.fair{color:#7A5A12}.bad{color:#9B2F1E}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E8E7E6;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #E8E7E6;vertical-align:top}
+th{font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bar{height:4px;background:#E8E7E6;margin-top:6px}.bar i{display:block;height:100%;background:#000}
+ol,ul{padding-left:20px}
+footer{margin-top:44px;color:#4D4B4B;font-size:13px}
+@media print{body{background:#fff;padding:0}h2{break-after:avoid}tr,.box>*{break-inside:avoid}.lid{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<h1>{{.R.Headline}}</h1>
+<p class="sub">{{.R.Summary}} Medido em {{.Inicio}}{{with .R.Session.ISP}}, na rede {{.}}{{end}}.</p>
+<div class="lid">{{.Grafico}}<p>{{.Legenda}}</p></div>
+<div class="box four">
+<div>Nota da conexão<span class="big">{{.R.Score}} de 100</span><span class="muted">{{.Nota}}</span></div>
+<div>Instabilidades<span class="big">{{len .R.Incidents}}</span><span class="muted">{{duracao .R.BadSeconds}} no total</span></div>
+<div>Perda de pacotes<span class="big">{{decimal .R.Latency.LossPct}}%</span><span class="muted">{{inteiro .R.Latency.Median}} ms de resposta típica</span></div>
+{{if .R.Speed.Tests}}<div>Velocidade média<span class="big">{{decimal .R.Speed.DownAvg}} Mbps</span><span class="muted">{{decimal .R.Speed.UpAvg}} Mbps de envio</span></div>{{end}}
+</div>
+<h2>Para que ela serve hoje</h2>
+<div class="box four">{{range .R.Usages}}<div><h3>{{.Title}}</h3><p class="{{.Level}}">{{nivel .Level}}</p><p class="muted">{{.Reason}}</p></div>{{end}}</div>
+<h2>O que fazer</h2>
+<div class="box">{{range .R.Advice}}<div><h3>{{.Title}}</h3><p class="muted">{{.Why}}</p><ul>{{range .Steps}}<li>{{.}}</li>{{end}}</ul></div>{{end}}</div>
+{{if .R.Incidents}}<h2>O que aconteceu</h2>
+<div class="scroll"><table><thead><tr><th>Horário</th><th class="n">Duração</th><th>O que houve</th><th>Origem</th></tr></thead><tbody>
+{{range .R.Incidents}}<tr><td>{{.StartedAt.Format "15:04:05"}}</td><td class="n">{{duracao .Seconds}}</td><td><b>{{.Title}}</b><br><span class="muted">{{.Explanation}}</span></td><td>{{origem .Origin}}</td></tr>{{end}}
+</tbody></table></div>{{end}}
+{{if .R.Apps}}<h2>Quem usou a internet</h2>
+<div class="scroll"><table><thead><tr><th>Programa</th><th class="n">Recebido</th><th class="n">Enviado</th><th class="n">Pico</th><th>Avaliação</th></tr></thead><tbody>
+{{range .R.Apps}}<tr><td>{{.App.Name}}<div class="bar"><i style="{{largura .SharePct}}"></i></div></td><td class="n">{{bytes .Down}}</td><td class="n">{{bytes .Up}}</td><td class="n">{{decimal .PeakMbps}} Mbps</td><td><b>{{veredito .Verdict}}</b><br><span class="muted">{{.Explanation}}</span></td></tr>{{end}}
+</tbody></table></div>{{end}}
+<h2>Detalhes técnicos</h2>
+<div class="scroll"><table><thead><tr><th>Destino</th><th>Endereço</th><th class="n">Enviados</th><th class="n">Perda</th><th class="n">Mín.</th><th class="n">Média</th><th class="n">Mediana</th><th class="n">p95</th><th class="n">p99</th><th class="n">Máx.</th><th class="n">Jitter</th></tr></thead><tbody>
+{{range .R.Targets}}<tr><td>{{.Target.Label}}</td><td>{{.Target.Address}}</td>{{if .Responsive}}<td class="n">{{.Sent}}</td><td class="n">{{decimal .LossPct}}%</td><td class="n">{{decimal .Min}}</td><td class="n">{{decimal .Avg}}</td><td class="n">{{decimal .Median}}</td><td class="n">{{decimal .P95}}</td><td class="n">{{decimal .P99}}</td><td class="n">{{decimal .Max}}</td><td class="n">{{decimal .Jitter}}</td>{{else}}<td colspan="9">Não responde a ping</td>{{end}}</tr>{{end}}
+</tbody></table></div>
+<div class="box four">
+<div>Disponibilidade<span class="big">{{decimal .R.AvailabilityPct}}%</span></div>
+<div>Qualidade de voz (MOS)<span class="big">{{decimal .R.MOS}}</span><span class="muted">máximo 4,5</span></div>
+<div>DNS<span class="big">{{inteiro .R.DNS.Median}} ms</span><span class="muted">{{decimal .R.DNS.FailedPct}}% de falhas em {{.R.DNS.Queries}} consultas</span></div>
+{{if .R.Speed.BloatGrade}}<div>Bufferbloat<span class="big">{{.R.Speed.BloatGrade}}</span><span class="muted">{{inteiro .R.Speed.IdleMS}} ms parada, {{inteiro .R.Speed.LoadedMS}} ms em uso</span></div>{{end}}
+</div>
+<footer>Gerado pelo Sismo {{.Versao}}. Placa: {{.R.Session.Adapter.Description}}{{with .R.Session.Adapter.WiFi}}, {{.Standard}} em {{.Band}}, canal {{.Channel}}{{end}}.</footer>
+</main>
+</body>
+</html>
