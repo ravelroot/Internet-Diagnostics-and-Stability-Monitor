@@ -54,7 +54,7 @@
 <h2>Requisitos</h2>
 <ul><li>Windows 10 (versão 1809 ou mais recente) ou Windows 11, de 64 bits.</li><li>WebView2 da Microsoft. Se faltar, o Sismo avisa e diz onde baixar.</li><li>Conta de administrador para ver o consumo por programa e aplicar todas as correções.</li></ul>
 <h2>Primeiro uso</h2>
-<ol><li>Baixe o <code>Sismo-1.0.0.exe</code> na página de Releases ou na raiz do repositório.</li><li>Dê dois cliques no arquivo.</li><li>Confirme o pedido de permissão do Windows.</li><li>Clique em <b>Medir velocidade</b> para um teste rápido ou em <b>Começar diagnóstico</b> para a medição de uma hora.</li></ol>
+<ol><li>Baixe o <code>Sismo-1.0.1.exe</code> na página de Releases ou na raiz do repositório.</li><li>Dê dois cliques no arquivo.</li><li>Confirme o pedido de permissão do Windows.</li><li>Clique em <b>Medir velocidade</b> para um teste rápido ou em <b>Começar diagnóstico</b> para a medição de uma hora.</li></ol>
 <div class="aviso"><b>Aviso do Windows.</b> O executável não tem assinatura digital paga, então o SmartScreen pode mostrar "O Windows protegeu o computador". Clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>. Se preferir, confira antes o código SHA-256 publicado na Release ou compile o programa a partir do código.</div>
 <h2>Permissão de administrador</h2>
 <p>O Windows só informa quanto cada programa usa da rede para quem é administrador. Por isso o Sismo pede essa permissão ao abrir. Numa conta comum ele abre em <b>modo limitado</b>: mede tudo o que se refere à conexão, mas não mostra o consumo por programa nem aplica correções que mudam o sistema. O botão <b>Reabrir como administrador</b> aparece nas telas afetadas.</p>
@@ -66,7 +66,7 @@
 <h2>Compilar a partir do código</h2>
 <p>Com o Go instalado, na raiz do projeto:</p>
 <pre><code>.\scripts\compilar.ps1</code></pre>
-<p>O script roda os testes e gera <code>Sismo-1.0.0.exe</code>. O ícone, o manifesto e os dados de versão já vêm prontos em <code>cmd/sismo/recursos_windows_amd64.syso</code>.</p>
+<p>O script roda os testes e gera <code>Sismo-1.0.1.exe</code>. O ícone, o manifesto e os dados de versão já vêm prontos em <code>cmd/sismo/recursos_windows_amd64.syso</code>.</p>
 
 <h1>Guia das telas</h1>
 <p class="abertura">As imagens deste capítulo usam dados de demonstração.</p>
@@ -241,6 +241,7 @@
 <table><thead><tr><th>O que aparece</th><th>O que fazer</th></tr></thead><tbody>
 <tr><td>"O Windows protegeu o computador"</td><td>Clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>. Confira o SHA-256 da Release se tiver dúvida.</td></tr>
 <tr><td>"O Sismo precisa do WebView2"</td><td>Instale o Evergreen Bootstrapper em developer.microsoft.com/microsoft-edge/webview2 e abra de novo.</td></tr>
+<tr><td>Janela aberta, mas toda preta ou sem conteúdo</td><td>Era um defeito da versão 1.0.0. Baixe a versão mais recente. O número aparece no canto inferior esquerdo da tela.</td></tr>
 <tr><td>Programas sem consumo</td><td>O Sismo está em modo limitado. Use <b>Reabrir como administrador</b>.</td></tr>
 <tr><td>"Nenhum servidor de teste respondeu"</td><td>Confira a internet. Muitos testes seguidos podem fazer o servidor recusar por alguns minutos.</td></tr>
 <tr><td>Roteador ou operadora "não responde"</td><td>Alguns equipamentos ignoram ping. O diagnóstico continua, com menos precisão na origem.</td></tr>

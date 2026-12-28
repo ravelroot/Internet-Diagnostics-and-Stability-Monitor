@@ -15,7 +15,7 @@
 
 ---
 
-> **Baixar e usar:** pegue o [Sismo-1.0.0.exe](https://github.com/ravelroot/Internet-Diagnostics-and-Stability-Monitor/raw/main/Sismo-1.0.0.exe) (Windows 10 e 11 de 64 bits), abra e aceite o pedido de permissão. Não há instalador. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o executável não tem assinatura digital paga.
+> **Baixar e usar:** pegue o [Sismo-1.0.1.exe](https://github.com/ravelroot/Internet-Diagnostics-and-Stability-Monitor/raw/main/Sismo-1.0.1.exe) (Windows 10 e 11 de 64 bits), abra e aceite o pedido de permissão. Não há instalador. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o executável não tem assinatura digital paga.
 
 > **Manual completo:** [`Manual-Sismo.pdf`](Manual-Sismo.pdf) explica a instalação, cada tela, como o diagnóstico encontra as causas, o que cada correção muda no Windows, relatórios, arquitetura, segurança e solução de problemas (cópia em [`docs/`](docs/Manual-Sismo.pdf)).
 
@@ -119,7 +119,7 @@ Pré-requisito: **[Go](https://go.dev/dl/) 1.26** ou mais recente. No Windows, n
 .\scripts\compilar.ps1
 ```
 
-O script roda os testes e gera `dist\Sismo-1.0.0.exe` com o código SHA-256.
+O script roda os testes e gera `dist\Sismo-1.0.1.exe` com o código SHA-256.
 
 Para ver a interface no navegador com uma rede simulada, em qualquer sistema:
 

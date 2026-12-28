@@ -35,7 +35,7 @@ func TestInterfaceStaysLocalAndSafe(t *testing.T) {
 			t.Errorf("%s usa %s", name, found)
 		}
 		for _, link := range remote.FindAllString(string(raw), -1) {
-			if !strings.HasPrefix(link, "http://www.w3.org/") {
+			if !strings.HasPrefix(link, "http://www.w3.org/") && link != "http://c2pa.org/manifest" {
 				t.Errorf("%s aponta para %s", name, link)
 			}
 		}

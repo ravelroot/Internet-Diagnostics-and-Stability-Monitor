@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"os"
 	"runtime"
 	"sync"
 	"unsafe"
@@ -124,6 +125,8 @@ type Window struct {
 	mutex   sync.Mutex
 	queue   []func()
 	forced  bool
+	ready   bool
+	closing bool
 }
 
 func SystemPrefersDark() bool {
@@ -148,7 +151,9 @@ func New(o Options) (*Window, error) {
 		return nil, err
 	}
 	w.Theme(o.Dark)
+	w.show()
 	w.embed()
+	w.ready = true
 	return w, nil
 }
 
@@ -210,10 +215,25 @@ func (w *Window) center() {
 	_, _, _ = procSetWindowPos.Call(w.handle, 0, uintptr((screenWidth-wide)/2), uintptr(max(0, (screenHeight-tall)/2)), uintptr(wide), uintptr(tall), swpNoZOrder|swpNoActivate)
 }
 
+func (w *Window) show() {
+	mode := uintptr(showDefault)
+	if metric(metricScreenWidth) <= int32(width*w.scale()) {
+		mode = showMaximized
+	}
+	_, _, _ = procShowWindow.Call(w.handle, mode)
+	_, _, _ = procUpdateWindow.Call(w.handle)
+}
+
 func (w *Window) embed() {
 	b := edge.NewChromium()
 	b.DataPath = w.options.DataDir
-	b.SetErrorCallback(w.options.OnFailure)
+	b.SetErrorCallback(func(err error) {
+		w.options.OnFailure(err)
+		if !w.ready {
+			os.Exit(1)
+		}
+	})
+	b.NavigationCompletedCallback = func(*edge.ICoreWebView2, *edge.ICoreWebView2NavigationCompletedEventArgs) { w.reveal() }
 	b.SetGlobalPermission(edge.CoreWebView2PermissionStateDeny)
 	b.MessageCallback = func(message string, _ *edge.ICoreWebView2, args *edge.ICoreWebView2WebMessageReceivedEventArgs) {
 		if source, err := args.GetSource(); err == nil && sameOrigin(source) {
@@ -239,6 +259,20 @@ func (w *Window) embed() {
 	b.SetBackgroundColour(c[0], c[1], c[2], 255)
 	b.Resize()
 	b.Navigate(origin + "/")
+}
+
+func (w *Window) reveal() {
+	if err := errors.Join(w.browser.Hide(), w.browser.Show()); err != nil {
+		w.options.OnFailure(err)
+	}
+	w.focus()
+}
+
+func (w *Window) focus() {
+	if w.browser == nil || w.browser.GetController() == nil {
+		return
+	}
+	_ = w.browser.GetController().MoveFocus(edge.COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC)
 }
 
 func sameOrigin(address string) bool {
@@ -293,19 +327,22 @@ func (w *Window) Theme(dark bool) {
 func (w *Window) Close() {
 	w.Post(func() {
 		w.forced = true
-		_, _, _ = procDestroyWindow.Call(w.handle)
+		w.destroy()
 	})
 }
 
-func (w *Window) Run() {
-	show := uintptr(showDefault)
-	if scale := w.scale(); metric(metricScreenWidth) <= int32(width*scale) {
-		show = showMaximized
+func (w *Window) destroy() {
+	if !w.ready {
+		w.closing = true
+		return
 	}
-	_, _, _ = procShowWindow.Call(w.handle, show)
-	_, _, _ = procUpdateWindow.Call(w.handle)
-	w.browser.Resize()
-	w.browser.Focus()
+	_, _, _ = procDestroyWindow.Call(w.handle)
+}
+
+func (w *Window) Run() {
+	if w.closing {
+		w.destroy()
+	}
 	var m windowMessage
 	for {
 		result, _, _ := procGetMessage.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0)
@@ -352,9 +389,7 @@ func (w *Window) handleMessage(message uint32, wParam, lParam uintptr) (uintptr,
 		}
 		return 0, false
 	case messageSetFocus:
-		if w.browser != nil && w.browser.GetController() != nil {
-			w.browser.Focus()
-		}
+		w.focus()
 	case messageMinMax:
 		limits := *(**sizeLimits)(unsafe.Pointer(&lParam))
 		scale := w.scale()
@@ -369,11 +404,11 @@ func (w *Window) handleMessage(message uint32, wParam, lParam uintptr) (uintptr,
 		}
 	case messageClose:
 		if w.forced || w.options.ConfirmClose(w.handle) {
-			_, _, _ = procDestroyWindow.Call(w.handle)
+			w.destroy()
 		}
 	case messageEndSession:
 		if wParam != 0 {
-			_, _, _ = procDestroyWindow.Call(w.handle)
+			w.destroy()
 		}
 	case messageDestroy:
 		if w.browser != nil {

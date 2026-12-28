@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.1] - 2026-12-27
+
+### Corrigido
+- A janela abria toda preta em alguns computadores: a interface carregava, mas o WebView2 era criado com a janela ainda oculta e não voltava a desenhar. Agora a janela aparece antes de o componente ser criado, e a exibição é confirmada quando a página termina de carregar.
+- Se o WebView2 não iniciar, o Sismo avisa e fecha em vez de continuar aberto sem interface.
+- Fechar a janela durante a abertura espera o componente terminar de iniciar, sem erro.
+- O teste da interface aceita o namespace XML do metadado de proveniência do logo, que não gera acesso à internet.
+
 ## [1.0.0] - 2026-12-27
 
 ### Adicionado
